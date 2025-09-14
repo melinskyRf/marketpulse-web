@@ -77,8 +77,9 @@ const Analysis = () => {
   const CustomizedContent = (props: any) => {
     const { root, depth, x, y, width, height, index, name, value } = props;
     // Safely read changePercent from props or payload; default to 0 if missing
-    const rawPct = typeof props.changePercent === 'number' ? props.changePercent : (props.payload?.changePercent ?? 0);
-    const pct = Number.isFinite(rawPct) ? rawPct : 0;
+    const rawPct = props?.payload?.changePercent ?? props?.changePercent ?? 0;
+    const pctNum = Number(rawPct);
+    const pct = Number.isFinite(pctNum) ? pctNum : 0;
     
     // Color based on change percent (green for positive, red for negative)
     const color = pct >= 0 ? "#4ade80" : "#f87171";
