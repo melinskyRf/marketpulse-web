@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { Search, Bell, User } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -29,6 +30,12 @@ export function Navbar({ className }: NavbarProps) {
         </div>
         
         <div className="flex items-center gap-4">
+          <Link to="/login">
+            <Button variant="outline" size="sm" className="hover-scale">
+              Entrar
+            </Button>
+          </Link>
+          
           <ThemeToggle />
           
           <Button 
