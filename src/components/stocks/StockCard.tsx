@@ -19,8 +19,8 @@ export function StockCard({ stock, priceHistory, className, onClick }: StockCard
   return (
     <Card 
       className={cn(
-        "overflow-hidden transition-all duration-300 hover:shadow-md bg-card/50 backdrop-blur-sm",
-        onClick ? "cursor-pointer" : "",
+        "overflow-hidden transition-all duration-500 hover:shadow-lg hover:scale-[1.02] bg-card/50 backdrop-blur-sm border-0 shadow-md",
+        onClick ? "cursor-pointer hover:shadow-xl" : "",
         className
       )}
       onClick={onClick}
@@ -35,7 +35,9 @@ export function StockCard({ stock, priceHistory, className, onClick }: StockCard
       <CardContent>
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2">
-            <div className="text-2xl font-bold">{formatCurrency(stock.price)}</div>
+            <div className="text-2xl font-bold transition-all duration-500 hover:scale-105">
+              {formatCurrency(stock.price)}
+            </div>
             <div className="flex items-center text-xs">
               <span className={cn(
                 "inline-flex items-center",

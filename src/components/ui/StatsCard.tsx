@@ -33,8 +33,8 @@ export function StatsCard({
   return (
     <Card 
       className={cn(
-        "transition-all duration-300 hover:shadow-md overflow-hidden",
-        onClick ? "cursor-pointer" : "",
+        "transition-all duration-500 hover:shadow-lg hover:scale-[1.02] overflow-hidden border-0 shadow-md",
+        onClick ? "cursor-pointer hover:shadow-xl" : "",
         className
       )}
       onClick={onClick}
@@ -44,7 +44,7 @@ export function StatsCard({
         {icon && <div className="h-4 w-4 text-muted-foreground">{icon}</div>}
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-bold tracking-tight truncate" style={{ lineHeight: '1.5' }}>
+        <div className="text-2xl font-bold tracking-tight truncate transition-all duration-500 hover:scale-105" style={{ lineHeight: '1.5' }}>
           <span className={valueClassName}>{value}</span>
         </div>
         
