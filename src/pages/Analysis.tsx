@@ -75,11 +75,14 @@ const Analysis = () => {
   
   // Custom content for the treemap
   const CustomizedContent = (props: any) => {
-    const { root, depth, x, y, width, height, index, name, changePercent, value } = props;
+    const { root, depth, x, y, width, height, index, name, value } = props;
+    // Safely read changePercent from props or payload; default to 0 if missing
+    const rawPct = typeof props.changePercent === 'number' ? props.changePercent : (props.payload?.changePercent ?? 0);
+    const pct = Number.isFinite(rawPct) ? rawPct : 0;
     
     // Color based on change percent (green for positive, red for negative)
-    const color = changePercent >= 0 ? "#4ade80" : "#f87171";
-    const cellValue = changePercent >= 0 ? `+${changePercent.toFixed(2)}%` : `${changePercent.toFixed(2)}%`;
+    const color = pct >= 0 ? "#4ade80" : "#f87171";
+    const cellValue = `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`;
 
     return (
       <g>
