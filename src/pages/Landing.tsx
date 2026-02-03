@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   TrendingUp, 
@@ -9,13 +9,65 @@ import {
   PieChart,
   ArrowRight,
   Check,
-  Star
+  Star,
+  Play
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
+import { motion, useScroll, useTransform, useInView } from 'framer-motion';
+
+// Animated section wrapper
+const AnimatedSection = ({ children, className = '', delay = 0 }: { 
+  children: React.ReactNode; 
+  className?: string;
+  delay?: number;
+}) => {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 50 }}
+      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
+      transition={{ duration: 0.6, delay, ease: "easeOut" }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+// Parallax wrapper
+const ParallaxLayer = ({ children, speed = 0.5, className = '' }: {
+  children: React.ReactNode;
+  speed?: number;
+  className?: string;
+}) => {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"]
+  });
+  const y = useTransform(scrollYProgress, [0, 1], [0, speed * 100]);
+  
+  return (
+    <motion.div ref={ref} style={{ y }} className={className}>
+      {children}
+    </motion.div>
+  );
+};
 
 const Landing = () => {
+  const heroRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"]
+  });
+  const heroY = useTransform(scrollYProgress, [0, 1], [0, 150]);
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
+
   const features = [
     {
       icon: BarChart3,
@@ -113,28 +165,55 @@ const Landing = () => {
     }
   ];
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1
+      }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: { opacity: 1, y: 0 }
+  };
+
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background overflow-x-hidden">
       {/* Navbar */}
-      <nav className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b">
+      <motion.nav 
+        initial={{ y: -100 }}
+        animate={{ y: 0 }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
+        className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b"
+      >
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2">
+          <motion.div 
+            className="flex items-center gap-2"
+            whileHover={{ scale: 1.02 }}
+          >
             <div className="h-9 w-9 bg-primary rounded-lg flex items-center justify-center">
               <TrendingUp className="h-5 w-5 text-primary-foreground" />
             </div>
             <span className="text-xl font-bold">MarketPulse</span>
-          </div>
+          </motion.div>
           
           <div className="hidden md:flex items-center gap-8">
-            <a href="#features" className="text-muted-foreground hover:text-foreground transition-colors">
-              Recursos
-            </a>
-            <a href="#pricing" className="text-muted-foreground hover:text-foreground transition-colors">
-              Preços
-            </a>
-            <a href="#testimonials" className="text-muted-foreground hover:text-foreground transition-colors">
-              Depoimentos
-            </a>
+            {['Recursos', 'Preços', 'Depoimentos'].map((item, i) => (
+              <motion.a 
+                key={item}
+                href={`#${item.toLowerCase()}`}
+                className="text-muted-foreground hover:text-foreground transition-colors"
+                whileHover={{ y: -2 }}
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 * i }}
+              >
+                {item}
+              </motion.a>
+            ))}
           </div>
           
           <div className="flex items-center gap-3">
@@ -143,235 +222,413 @@ const Landing = () => {
               <Button variant="ghost" size="sm">Entrar</Button>
             </Link>
             <Link to="/signup">
-              <Button size="sm" className="hover-scale">Criar Conta</Button>
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                <Button size="sm">Criar Conta</Button>
+              </motion.div>
             </Link>
           </div>
         </div>
-      </nav>
+      </motion.nav>
 
-      {/* Hero Section */}
-      <section className="py-20 lg:py-32 relative overflow-hidden">
+      {/* Hero Section with Parallax */}
+      <section ref={heroRef} className="py-20 lg:py-32 relative overflow-hidden">
+        {/* Animated background elements */}
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5" />
-        <div className="container mx-auto px-4 relative">
+        
+        <ParallaxLayer speed={-0.3} className="absolute top-20 left-10 opacity-20">
+          <div className="h-64 w-64 rounded-full bg-primary/30 blur-3xl" />
+        </ParallaxLayer>
+        
+        <ParallaxLayer speed={0.2} className="absolute bottom-20 right-10 opacity-20">
+          <div className="h-96 w-96 rounded-full bg-secondary/30 blur-3xl" />
+        </ParallaxLayer>
+        
+        <motion.div 
+          style={{ y: heroY, opacity: heroOpacity }}
+          className="container mx-auto px-4 relative"
+        >
           <div className="max-w-4xl mx-auto text-center space-y-8">
-            <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium animate-fade-in">
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.5 }}
+              className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium"
+            >
               <Zap className="h-4 w-4" />
               Plataforma #1 de Investimentos no Brasil
-            </div>
+            </motion.div>
             
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight animate-fade-in">
+            <motion.h1 
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.1 }}
+              className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight"
+            >
               Invista com{' '}
-              <span className="text-primary">inteligência</span>
+              <span className="text-primary relative">
+                inteligência
+                <motion.span 
+                  className="absolute -bottom-2 left-0 right-0 h-1 bg-primary/30 rounded-full"
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: 0.8, delay: 0.5 }}
+                />
+              </span>
               <br />
               e alcance seus objetivos
-            </h1>
+            </motion.h1>
             
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto animate-fade-in">
+            <motion.p 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="text-xl text-muted-foreground max-w-2xl mx-auto"
+            >
               Acompanhe o mercado em tempo real, analise tendências e tome decisões 
               mais inteligentes com nossa plataforma completa de investimentos.
-            </p>
+            </motion.p>
             
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-in">
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.3 }}
+              className="flex flex-col sm:flex-row items-center justify-center gap-4"
+            >
               <Link to="/signup">
-                <Button size="lg" className="h-12 px-8 text-base hover-scale">
-                  Começar Grátis
-                  <ArrowRight className="ml-2 h-5 w-5" />
-                </Button>
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                  <Button size="lg" className="h-12 px-8 text-base">
+                    Começar Grátis
+                    <ArrowRight className="ml-2 h-5 w-5" />
+                  </Button>
+                </motion.div>
               </Link>
-              <Link to="/login">
-                <Button variant="outline" size="lg" className="h-12 px-8 text-base hover-scale">
-                  Já tenho conta
-                </Button>
+              <Link to="/dashboard">
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                  <Button variant="outline" size="lg" className="h-12 px-8 text-base">
+                    <Play className="mr-2 h-5 w-5" />
+                    Explorar sem conta
+                  </Button>
+                </motion.div>
               </Link>
-            </div>
+            </motion.div>
             
-            <div className="flex items-center justify-center gap-8 pt-8 text-sm text-muted-foreground animate-fade-in">
-              <div className="flex items-center gap-2">
-                <Check className="h-5 w-5 text-green-500" />
-                <span>Sem cartão de crédito</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Check className="h-5 w-5 text-green-500" />
-                <span>14 dias grátis</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Check className="h-5 w-5 text-green-500" />
-                <span>Cancele quando quiser</span>
-              </div>
-            </div>
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.6, delay: 0.5 }}
+              className="flex items-center justify-center gap-8 pt-8 text-sm text-muted-foreground"
+            >
+              {[
+                'Sem cartão de crédito',
+                '14 dias grátis',
+                'Cancele quando quiser'
+              ].map((text, i) => (
+                <motion.div 
+                  key={text}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.6 + i * 0.1 }}
+                  className="flex items-center gap-2"
+                >
+                  <Check className="h-5 w-5 text-green-500" />
+                  <span>{text}</span>
+                </motion.div>
+              ))}
+            </motion.div>
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* Stats Section */}
-      <section className="py-16 bg-muted/30">
-        <div className="container mx-auto px-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+      <section className="py-16 bg-muted/30 relative">
+        <ParallaxLayer speed={0.1} className="absolute inset-0 opacity-50">
+          <div className="h-full w-full bg-gradient-to-r from-primary/5 to-secondary/5" />
+        </ParallaxLayer>
+        
+        <div className="container mx-auto px-4 relative">
+          <motion.div 
+            variants={containerVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-100px" }}
+            className="grid grid-cols-2 md:grid-cols-4 gap-8"
+          >
             {[
               { value: '50K+', label: 'Usuários Ativos' },
               { value: 'R$ 2B+', label: 'Volume Monitorado' },
               { value: '99.9%', label: 'Uptime Garantido' },
               { value: '24/7', label: 'Suporte Disponível' }
             ].map((stat, index) => (
-              <div key={index} className="text-center">
-                <div className="text-3xl md:text-4xl font-bold text-primary">{stat.value}</div>
+              <motion.div 
+                key={index} 
+                variants={itemVariants}
+                className="text-center"
+              >
+                <motion.div 
+                  className="text-3xl md:text-4xl font-bold text-primary"
+                  initial={{ scale: 0 }}
+                  whileInView={{ scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ type: "spring", delay: index * 0.1 }}
+                >
+                  {stat.value}
+                </motion.div>
                 <div className="text-muted-foreground mt-1">{stat.label}</div>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* Features Section */}
-      <section id="features" className="py-20 lg:py-32">
+      <section id="recursos" className="py-20 lg:py-32 relative">
+        <ParallaxLayer speed={-0.1} className="absolute top-0 right-0 opacity-10">
+          <div className="h-80 w-80 rounded-full bg-primary blur-3xl" />
+        </ParallaxLayer>
+        
         <div className="container mx-auto px-4">
-          <div className="text-center max-w-3xl mx-auto mb-16">
+          <AnimatedSection className="text-center max-w-3xl mx-auto mb-16">
             <h2 className="text-3xl md:text-4xl font-bold mb-4">
               Tudo que você precisa para investir melhor
             </h2>
             <p className="text-xl text-muted-foreground">
               Ferramentas poderosas para acompanhar, analisar e otimizar seus investimentos.
             </p>
-          </div>
+          </AnimatedSection>
           
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <motion.div 
+            variants={containerVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-50px" }}
+            className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
+          >
             {features.map((feature, index) => (
-              <Card 
-                key={index} 
-                className="group hover:shadow-lg transition-all duration-300 hover:-translate-y-1 border-0 bg-card/50"
+              <motion.div
+                key={index}
+                variants={itemVariants}
+                whileHover={{ y: -8, transition: { duration: 0.2 } }}
               >
-                <CardContent className="p-6">
-                  <div className="h-12 w-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
-                    <feature.icon className="h-6 w-6 text-primary" />
-                  </div>
-                  <h3 className="text-xl font-semibold mb-2">{feature.title}</h3>
-                  <p className="text-muted-foreground">{feature.description}</p>
-                </CardContent>
-              </Card>
+                <Card className="group hover:shadow-xl transition-all duration-300 border-0 bg-card/50 h-full">
+                  <CardContent className="p-6">
+                    <motion.div 
+                      className="h-12 w-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors"
+                      whileHover={{ rotate: 5, scale: 1.1 }}
+                    >
+                      <feature.icon className="h-6 w-6 text-primary" />
+                    </motion.div>
+                    <h3 className="text-xl font-semibold mb-2">{feature.title}</h3>
+                    <p className="text-muted-foreground">{feature.description}</p>
+                  </CardContent>
+                </Card>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* Pricing Section */}
-      <section id="pricing" className="py-20 lg:py-32 bg-muted/30">
-        <div className="container mx-auto px-4">
-          <div className="text-center max-w-3xl mx-auto mb-16">
+      <section id="preços" className="py-20 lg:py-32 bg-muted/30 relative overflow-hidden">
+        <ParallaxLayer speed={0.15} className="absolute bottom-0 left-0 opacity-10">
+          <div className="h-96 w-96 rounded-full bg-secondary blur-3xl" />
+        </ParallaxLayer>
+        
+        <div className="container mx-auto px-4 relative">
+          <AnimatedSection className="text-center max-w-3xl mx-auto mb-16">
             <h2 className="text-3xl md:text-4xl font-bold mb-4">
               Planos para todos os perfis
             </h2>
             <p className="text-xl text-muted-foreground">
               Escolha o plano ideal para suas necessidades de investimento.
             </p>
-          </div>
+          </AnimatedSection>
           
-          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+          <motion.div 
+            variants={containerVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-50px" }}
+            className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto"
+          >
             {plans.map((plan, index) => (
-              <Card 
-                key={index} 
-                className={`relative overflow-hidden transition-all duration-300 hover:-translate-y-2 ${
-                  plan.popular 
-                    ? 'border-primary shadow-lg scale-105' 
-                    : 'border-0 bg-card/50'
-                }`}
+              <motion.div
+                key={index}
+                variants={itemVariants}
+                whileHover={{ y: -12, transition: { duration: 0.2 } }}
+                className={plan.popular ? 'md:-mt-4 md:mb-4' : ''}
               >
-                {plan.popular && (
-                  <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-xs font-medium px-3 py-1 rounded-bl-lg">
-                    Mais Popular
-                  </div>
-                )}
-                <CardContent className="p-6">
-                  <h3 className="text-xl font-semibold">{plan.name}</h3>
-                  <p className="text-muted-foreground text-sm mb-4">{plan.description}</p>
-                  <div className="mb-6">
-                    <span className="text-4xl font-bold">{plan.price}</span>
-                    {plan.period && (
-                      <span className="text-muted-foreground">{plan.period}</span>
-                    )}
-                  </div>
-                  <ul className="space-y-3 mb-6">
-                    {plan.features.map((feature, featureIndex) => (
-                      <li key={featureIndex} className="flex items-center gap-2">
-                        <Check className="h-5 w-5 text-green-500 flex-shrink-0" />
-                        <span className="text-sm">{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <Link to="/signup">
-                    <Button 
-                      className="w-full hover-scale" 
-                      variant={plan.popular ? 'default' : 'outline'}
+                <Card 
+                  className={`relative overflow-hidden h-full ${
+                    plan.popular 
+                      ? 'border-primary shadow-xl shadow-primary/20' 
+                      : 'border-0 bg-card/50'
+                  }`}
+                >
+                  {plan.popular && (
+                    <motion.div 
+                      initial={{ x: 100 }}
+                      animate={{ x: 0 }}
+                      className="absolute top-0 right-0 bg-primary text-primary-foreground text-xs font-medium px-3 py-1 rounded-bl-lg"
                     >
-                      Começar Agora
-                    </Button>
-                  </Link>
-                </CardContent>
-              </Card>
+                      Mais Popular
+                    </motion.div>
+                  )}
+                  <CardContent className="p-6">
+                    <h3 className="text-xl font-semibold">{plan.name}</h3>
+                    <p className="text-muted-foreground text-sm mb-4">{plan.description}</p>
+                    <div className="mb-6">
+                      <span className="text-4xl font-bold">{plan.price}</span>
+                      {plan.period && (
+                        <span className="text-muted-foreground">{plan.period}</span>
+                      )}
+                    </div>
+                    <ul className="space-y-3 mb-6">
+                      {plan.features.map((feature, featureIndex) => (
+                        <motion.li 
+                          key={featureIndex} 
+                          className="flex items-center gap-2"
+                          initial={{ opacity: 0, x: -20 }}
+                          whileInView={{ opacity: 1, x: 0 }}
+                          viewport={{ once: true }}
+                          transition={{ delay: featureIndex * 0.1 }}
+                        >
+                          <Check className="h-5 w-5 text-green-500 flex-shrink-0" />
+                          <span className="text-sm">{feature}</span>
+                        </motion.li>
+                      ))}
+                    </ul>
+                    <Link to="/signup">
+                      <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                        <Button 
+                          className="w-full" 
+                          variant={plan.popular ? 'default' : 'outline'}
+                        >
+                          Começar Agora
+                        </Button>
+                      </motion.div>
+                    </Link>
+                  </CardContent>
+                </Card>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* Testimonials Section */}
-      <section id="testimonials" className="py-20 lg:py-32">
-        <div className="container mx-auto px-4">
-          <div className="text-center max-w-3xl mx-auto mb-16">
+      <section id="depoimentos" className="py-20 lg:py-32 relative">
+        <ParallaxLayer speed={-0.08} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5">
+          <div className="h-[600px] w-[600px] rounded-full bg-primary blur-3xl" />
+        </ParallaxLayer>
+        
+        <div className="container mx-auto px-4 relative">
+          <AnimatedSection className="text-center max-w-3xl mx-auto mb-16">
             <h2 className="text-3xl md:text-4xl font-bold mb-4">
               O que nossos usuários dizem
             </h2>
             <p className="text-xl text-muted-foreground">
               Milhares de investidores já confiam no MarketPulse.
             </p>
-          </div>
+          </AnimatedSection>
           
-          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+          <motion.div 
+            variants={containerVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-50px" }}
+            className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto"
+          >
             {testimonials.map((testimonial, index) => (
-              <Card key={index} className="border-0 bg-card/50">
-                <CardContent className="p-6">
-                  <div className="flex gap-1 mb-4">
-                    {[...Array(testimonial.rating)].map((_, i) => (
-                      <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
-                    ))}
-                  </div>
-                  <p className="text-muted-foreground mb-4">"{testimonial.content}"</p>
-                  <div>
-                    <div className="font-semibold">{testimonial.name}</div>
-                    <div className="text-sm text-muted-foreground">{testimonial.role}</div>
-                  </div>
-                </CardContent>
-              </Card>
+              <motion.div
+                key={index}
+                variants={itemVariants}
+                whileHover={{ scale: 1.02, transition: { duration: 0.2 } }}
+              >
+                <Card className="border-0 bg-card/50 h-full">
+                  <CardContent className="p-6">
+                    <div className="flex gap-1 mb-4">
+                      {[...Array(testimonial.rating)].map((_, i) => (
+                        <motion.div
+                          key={i}
+                          initial={{ opacity: 0, scale: 0 }}
+                          whileInView={{ opacity: 1, scale: 1 }}
+                          viewport={{ once: true }}
+                          transition={{ delay: i * 0.1 }}
+                        >
+                          <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+                        </motion.div>
+                      ))}
+                    </div>
+                    <p className="text-muted-foreground mb-4">"{testimonial.content}"</p>
+                    <div>
+                      <div className="font-semibold">{testimonial.name}</div>
+                      <div className="text-sm text-muted-foreground">{testimonial.role}</div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 lg:py-32 bg-primary text-primary-foreground">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">
-            Pronto para começar a investir?
-          </h2>
-          <p className="text-xl opacity-90 mb-8 max-w-2xl mx-auto">
-            Junte-se a milhares de investidores que já estão usando o MarketPulse 
-            para alcançar seus objetivos financeiros.
-          </p>
-          <Link to="/signup">
-            <Button 
-              size="lg" 
-              variant="secondary" 
-              className="h-12 px-8 text-base hover-scale"
-            >
-              Criar Conta Grátis
-              <ArrowRight className="ml-2 h-5 w-5" />
-            </Button>
-          </Link>
+      <section className="py-20 lg:py-32 bg-primary text-primary-foreground relative overflow-hidden">
+        <ParallaxLayer speed={0.2} className="absolute inset-0">
+          <div className="absolute top-0 left-0 w-full h-full opacity-10">
+            <div className="absolute top-10 left-10 h-40 w-40 rounded-full bg-white blur-3xl" />
+            <div className="absolute bottom-10 right-10 h-60 w-60 rounded-full bg-white blur-3xl" />
+          </div>
+        </ParallaxLayer>
+        
+        <div className="container mx-auto px-4 text-center relative">
+          <AnimatedSection>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">
+              Pronto para começar a investir?
+            </h2>
+            <p className="text-xl opacity-90 mb-8 max-w-2xl mx-auto">
+              Junte-se a milhares de investidores que já estão usando o MarketPulse 
+              para alcançar seus objetivos financeiros.
+            </p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+              <Link to="/signup">
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                  <Button 
+                    size="lg" 
+                    variant="secondary" 
+                    className="h-12 px-8 text-base"
+                  >
+                    Criar Conta Grátis
+                    <ArrowRight className="ml-2 h-5 w-5" />
+                  </Button>
+                </motion.div>
+              </Link>
+              <Link to="/dashboard">
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                  <Button 
+                    size="lg" 
+                    variant="outline" 
+                    className="h-12 px-8 text-base bg-transparent border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10"
+                  >
+                    <Play className="mr-2 h-5 w-5" />
+                    Ver Demo
+                  </Button>
+                </motion.div>
+              </Link>
+            </div>
+          </AnimatedSection>
         </div>
       </section>
 
       {/* Footer */}
       <footer className="py-12 border-t">
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8"
+          >
             <div>
               <div className="flex items-center gap-2 mb-4">
                 <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center">
@@ -387,8 +644,8 @@ const Landing = () => {
             <div>
               <h4 className="font-semibold mb-4">Produto</h4>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><a href="#features" className="hover:text-foreground transition-colors">Recursos</a></li>
-                <li><a href="#pricing" className="hover:text-foreground transition-colors">Preços</a></li>
+                <li><a href="#recursos" className="hover:text-foreground transition-colors">Recursos</a></li>
+                <li><a href="#preços" className="hover:text-foreground transition-colors">Preços</a></li>
                 <li><Link to="/login" className="hover:text-foreground transition-colors">Login</Link></li>
               </ul>
             </div>
@@ -410,11 +667,16 @@ const Landing = () => {
                 <li><a href="#" className="hover:text-foreground transition-colors">Cookies</a></li>
               </ul>
             </div>
-          </div>
+          </motion.div>
           
-          <div className="border-t pt-8 text-center text-sm text-muted-foreground">
+          <motion.div 
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            className="border-t pt-8 text-center text-sm text-muted-foreground"
+          >
             © 2024 MarketPulse. Todos os direitos reservados.
-          </div>
+          </motion.div>
         </div>
       </footer>
     </div>
