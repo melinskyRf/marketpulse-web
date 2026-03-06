@@ -423,16 +423,16 @@ const Landing = () => {
                 variants={itemVariants}
                 whileHover={{ y: -8, transition: { duration: 0.2 } }}
               >
-                <Card className="group hover:shadow-xl transition-all duration-300 border-0 bg-card/50 h-full">
-                  <CardContent className="p-6">
+                <Card className="group hover:shadow-2xl hover:shadow-primary/10 transition-all duration-500 border border-border/50 bg-card/80 backdrop-blur-sm h-full rounded-2xl">
+                  <CardContent className="p-8">
                     <motion.div 
-                      className="h-12 w-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors"
+                      className="h-14 w-14 bg-primary/10 rounded-2xl flex items-center justify-center mb-5 group-hover:bg-primary group-hover:shadow-lg group-hover:shadow-primary/25 transition-all duration-300"
                       whileHover={{ rotate: 5, scale: 1.1 }}
                     >
-                      <feature.icon className="h-6 w-6 text-primary" />
+                      <feature.icon className="h-7 w-7 text-primary group-hover:text-primary-foreground transition-colors" />
                     </motion.div>
-                    <h3 className="text-xl font-semibold mb-2">{feature.title}</h3>
-                    <p className="text-muted-foreground">{feature.description}</p>
+                    <h3 className="text-xl font-bold mb-3">{feature.title}</h3>
+                    <p className="text-muted-foreground leading-relaxed">{feature.description}</p>
                   </CardContent>
                 </Card>
               </motion.div>
