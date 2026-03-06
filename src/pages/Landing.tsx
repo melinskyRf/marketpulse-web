@@ -187,17 +187,17 @@ const Landing = () => {
         initial={{ y: -100 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
-        className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b"
+        className="fixed top-0 left-0 right-0 z-50 bg-background/60 backdrop-blur-xl border-b border-border/50"
       >
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <motion.div 
             className="flex items-center gap-2"
             whileHover={{ scale: 1.02 }}
           >
-            <div className="h-9 w-9 bg-primary rounded-lg flex items-center justify-center">
+            <div className="h-9 w-9 bg-primary rounded-xl flex items-center justify-center shadow-lg shadow-primary/25">
               <TrendingUp className="h-5 w-5 text-primary-foreground" />
             </div>
-            <span className="text-xl font-bold">MarketPulse</span>
+            <span className="text-xl font-bold tracking-tight">MarketPulse</span>
           </motion.div>
           
           <div className="hidden md:flex items-center gap-8">
@@ -205,7 +205,7 @@ const Landing = () => {
               <motion.a 
                 key={item}
                 href={`#${item.toLowerCase()}`}
-                className="text-muted-foreground hover:text-foreground transition-colors"
+                className="text-muted-foreground hover:text-foreground transition-colors text-sm font-medium"
                 whileHover={{ y: -2 }}
                 initial={{ opacity: 0, y: -20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -219,40 +219,39 @@ const Landing = () => {
           <div className="flex items-center gap-3">
             <ThemeToggle />
             <Link to="/login">
-              <Button variant="ghost" size="sm">Entrar</Button>
+              <Button variant="ghost" size="sm" className="text-sm">Entrar</Button>
             </Link>
             <Link to="/signup">
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                <Button size="sm">Criar Conta</Button>
+                <Button size="sm" className="rounded-xl shadow-lg shadow-primary/25">Criar Conta</Button>
               </motion.div>
             </Link>
           </div>
         </div>
       </motion.nav>
 
-      {/* Hero Section with Parallax */}
-      <section ref={heroRef} className="py-20 lg:py-32 relative overflow-hidden">
-        {/* Animated background elements */}
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5" />
-        
-        <ParallaxLayer speed={-0.3} className="absolute top-20 left-10 opacity-20">
-          <div className="h-64 w-64 rounded-full bg-primary/30 blur-3xl" />
-        </ParallaxLayer>
-        
-        <ParallaxLayer speed={0.2} className="absolute bottom-20 right-10 opacity-20">
-          <div className="h-96 w-96 rounded-full bg-secondary/30 blur-3xl" />
-        </ParallaxLayer>
+      {/* Hero Section with Spline 3D Background */}
+      <section ref={heroRef} className="relative min-h-screen flex items-center justify-center overflow-hidden">
+        {/* Spline 3D Background */}
+        <div className="absolute inset-0 z-0">
+          <spline-viewer 
+            url="https://prod.spline.design/T2GuGXq3F4-B0edU/scene.splinecode"
+            style={{ width: '100%', height: '100%' }}
+          />
+          {/* Overlay gradient for readability */}
+          <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/50 to-background" />
+        </div>
         
         <motion.div 
           style={{ y: heroY, opacity: heroOpacity }}
-          className="container mx-auto px-4 relative"
+          className="container mx-auto px-4 relative z-10 pt-16"
         >
           <div className="max-w-4xl mx-auto text-center space-y-8">
             <motion.div 
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.5 }}
-              className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium"
+              className="inline-flex items-center gap-2 bg-primary/15 text-primary px-5 py-2.5 rounded-full text-sm font-semibold backdrop-blur-sm border border-primary/20"
             >
               <Zap className="h-4 w-4" />
               Plataforma #1 de Investimentos no Brasil
@@ -262,13 +261,13 @@ const Landing = () => {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.1 }}
-              className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight"
+              className="text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.1]"
             >
               Invista com{' '}
-              <span className="text-primary relative">
+              <span className="text-primary relative inline-block">
                 inteligência
                 <motion.span 
-                  className="absolute -bottom-2 left-0 right-0 h-1 bg-primary/30 rounded-full"
+                  className="absolute -bottom-2 left-0 right-0 h-1.5 bg-primary/40 rounded-full"
                   initial={{ scaleX: 0 }}
                   animate={{ scaleX: 1 }}
                   transition={{ duration: 0.8, delay: 0.5 }}
@@ -282,21 +281,21 @@ const Landing = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="text-xl text-muted-foreground max-w-2xl mx-auto"
+              className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto leading-relaxed"
             >
               Acompanhe o mercado em tempo real, analise tendências e tome decisões 
-              mais inteligentes com nossa plataforma completa de investimentos.
+              mais inteligentes com nossa plataforma completa.
             </motion.p>
             
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.3 }}
-              className="flex flex-col sm:flex-row items-center justify-center gap-4"
+              className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4"
             >
               <Link to="/signup">
                 <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                  <Button size="lg" className="h-12 px-8 text-base">
+                  <Button size="lg" className="h-14 px-10 text-base rounded-2xl shadow-xl shadow-primary/30 font-semibold">
                     Começar Grátis
                     <ArrowRight className="ml-2 h-5 w-5" />
                   </Button>
@@ -304,7 +303,7 @@ const Landing = () => {
               </Link>
               <Link to="/dashboard">
                 <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                  <Button variant="outline" size="lg" className="h-12 px-8 text-base">
+                  <Button variant="outline" size="lg" className="h-14 px-10 text-base rounded-2xl backdrop-blur-sm bg-background/50 border-border/50 font-semibold">
                     <Play className="mr-2 h-5 w-5" />
                     Explorar sem conta
                   </Button>
@@ -316,7 +315,7 @@ const Landing = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.6, delay: 0.5 }}
-              className="flex items-center justify-center gap-8 pt-8 text-sm text-muted-foreground"
+              className="flex flex-wrap items-center justify-center gap-6 pt-8 text-sm text-muted-foreground"
             >
               {[
                 'Sem cartão de crédito',
@@ -330,11 +329,26 @@ const Landing = () => {
                   transition={{ delay: 0.6 + i * 0.1 }}
                   className="flex items-center gap-2"
                 >
-                  <Check className="h-5 w-5 text-green-500" />
+                  <Check className="h-4 w-4 text-success" />
                   <span>{text}</span>
                 </motion.div>
               ))}
             </motion.div>
+          </div>
+        </motion.div>
+        
+        {/* Scroll indicator */}
+        <motion.div 
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10"
+          animate={{ y: [0, 10, 0] }}
+          transition={{ repeat: Infinity, duration: 2 }}
+        >
+          <div className="w-6 h-10 rounded-full border-2 border-muted-foreground/30 flex items-start justify-center p-1.5">
+            <motion.div 
+              className="w-1.5 h-1.5 rounded-full bg-muted-foreground/50"
+              animate={{ y: [0, 16, 0] }}
+              transition={{ repeat: Infinity, duration: 2 }}
+            />
           </div>
         </motion.div>
       </section>
