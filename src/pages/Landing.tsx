@@ -569,7 +569,7 @@ const Landing = () => {
                           viewport={{ once: true }}
                           transition={{ delay: i * 0.1 }}
                         >
-                          <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+                          <Star className="h-5 w-5 fill-warning text-warning" />
                         </motion.div>
                       ))}
                     </div>
